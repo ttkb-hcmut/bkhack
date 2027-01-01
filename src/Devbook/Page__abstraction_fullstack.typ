@@ -109,7 +109,7 @@ $
 // }
 // ```
 This orchestration syntax is highly expressive, it resembles a direct
-relational data query, the module $S$ in the fuctor $"At-repo"_0$ provides
+relational data query, the module $S$ in the functor $"At-repo"_0$ provides
 all entities and relationships symbol vocabulary in the #o.bkhack system that a programmer
 can use. This is an abstraction. In the implementation layer, each
 $"At-repo"_0$, upon plug-in to a $"Buf-read"."of-flow"$, compiles to specialized
