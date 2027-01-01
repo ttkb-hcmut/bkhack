@@ -160,6 +160,9 @@ let webpack_template = (~optimization, v) => {
 			const path = require("path")
 
 			module.exports = {
+				watchOptions: {
+					ignored: "**/node_modules",
+				},
 				entry: {
 %s
 				},
