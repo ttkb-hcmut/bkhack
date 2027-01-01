@@ -1,3 +1,5 @@
+module Js = Js
+
 module type Comparable {
   type t
   let ( > ) : t => t => bool

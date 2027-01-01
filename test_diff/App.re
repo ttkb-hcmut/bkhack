@@ -1,4 +1,5 @@
 open Eio
+module Js = Diff.Js
 
 [@warning "-32-33"]
 module Promise__syntax (U : { let sw: Switch.t }) {
@@ -56,14 +57,14 @@ let pool = (domain_mgr, k) => Switch.run @@ sw => {
 
 let fix = s => String.sub(s, 0, String.length(s) - 1)
 
-let runtest = (~sw, ~clock, dir, nukeDelim) => Promise.await_exn @@ {
+let runtest = (~sw, ~clock, dir, _nukeDelim) => Promise.await_exn @@ {
 	let open Promise__syntax({ let sw = sw });
 	let- input1 = () => Path.load(Path.(dir / "input1.txt"))
 	and- input2 = () => Path.load(Path.(dir / "input2.txt"))
 	and- input3 = () => Path.load(Path.(dir / "split.txt"));
 	let split = String.length(input3)>0? Diff.stringDisassembler(input3,[],String.length(input3)-1,"",[],false) |> List.map(a=>a.[0]):[]
 	let timestart = Eio.Time.now(clock);
-	let (res, `tokens(tokens)) = (Diff.compareBitOp(~input1=input1, ~input2=input2, ~split=[%re {|/(?:(?:[^\n]+)|(?:[\n]))/gm|}],()),[||]);
+	let (res, `tokens(tokens)) = (Diff.compareBitOp(~input1=input1, ~input2=input2, ~split=[%re {|/(?:(?:[^\n]+)|(?:[\n]))/gm|}],()),`tokens([||]));
 	let res = res |>List.map(((d,v))=>d++"|\t"++v)|>String.concat("\n");
 	let timeend = Eio.Time.now(clock);
 	let static_info = ((), `split(split |> List.map(c => String.make(1, c)) |> String.concat("")), `time(timeend -. timestart), `tokencount(Array.length(tokens)));

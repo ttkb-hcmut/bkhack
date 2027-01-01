@@ -5,6 +5,7 @@
 (executable
  (package bkhack-test)
  (libraries diff eio eio_main cmdliner containers csv)
+ (preprocess (pps melange.ppx))
  (modules app)
  (name app) (public_name bkhack-test.diff))
 
