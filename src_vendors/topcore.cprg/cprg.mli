@@ -14,6 +14,8 @@ type normal
 
 val parse_string : consume:[`All | `Prefix] -> (normal, 't) code -> string -> ('t, string) result
 
+val parse_buf : consume:[`All | `Prefix] -> (normal, 't) code -> Lexing.lexbuf -> ('t, string) result
+
 (** And thirdly, the grammar (exists in the form of the parser
 	monad aforementioned) which can be crafted by composing
 	{i combinators} together. Example:
@@ -22,7 +24,7 @@ val parse_string : consume:[`All | `Prefix] -> (normal, 't) code -> string -> ('
 
 	Commonly-used combinators are *)
 
-val take_while1 : (char -> bool) -> (_, string) code
+val take_while1 : (char -> bool) -> (normal, string) code
 
 val lift : ('a -> 'b) -> ('ctx, 'a) code -> ('ctx, 'b) code
 
@@ -38,11 +40,11 @@ val fix : ((fixed, 't) code -> ('ctx, 't) code) -> ('ctx, 't) code
 	recursive parser with let-rec. [Cprg.fix] emulates let-rec
 	on a monad level. *)
 
-val char : char -> (_, char) code
+val char : char -> (normal, char) code
 
-val charset : string -> (_, char) code
+val charset : string -> (normal, char) code
 
-val take_while : (char -> bool) -> (_, string) code
+val take_while : (char -> bool) -> (normal, string) code
 
 val map : ('ctx, 'a) code -> ('a -> 'b) -> ('ctx, 'b) code
 (** [Cprg.map] is
@@ -61,22 +63,22 @@ val discard_first : ('ctx, 't) code -> (_, 't) code -> ('ctx, 't) code
 
 val discard_second: ('ctx, 't) code -> (_, 't) code -> ('ctx, 't) code
 
-val peek_char : (_, char option) code
+val peek_char : (normal, char option) code
 
-val peek_char_fail : (_, char) code
+val peek_char_fail : (normal, char) code
 
-val advance : int -> (_, unit) code
+val advance : int -> (normal, unit) code
 
-val end_of_input : (_, unit) code
+val end_of_input : (normal, unit) code
 
 val bind : ('ctx, 'a) code -> ('a -> ('ctx, 'b) code) -> ('ctx, 'b) code
 
 val product : ('ctx, 'a) code -> (_, 'b) code -> ('ctx, ('a * 'b)) code
 
-val return : 't -> (_, 't) code
+val return : 't -> (normal, 't) code
 (** [Cprg.return v] *)
 
-val fail : string -> (_, _) code
+val fail : string -> (normal, _) code
 (** [Cprg.fail errormsg] *)
 
 module Syntax :

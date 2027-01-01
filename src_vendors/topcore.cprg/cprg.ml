@@ -19,7 +19,7 @@ let advance n =
     done; Result.ok () in
   { code_parse }
 
-let take_while pred =
+and take_while pred =
   let rec code_parse' ~time ~peek ~advance () =
     let ch = peek () in
     if not @@ pred ch then [] else
@@ -31,7 +31,7 @@ let take_while pred =
     Result.ok @@ Buffer.contents b in
   { code_parse }
 
-let take_while1 pred =
+and take_while1 pred =
   let rec code_parse' ~time ~peek ~advance () =
     let ch = peek () in
     if pred ch then (advance (); ch :: (code_parse' ~time ~peek ~advance ()))
@@ -48,12 +48,12 @@ let take_while1 pred =
     end in
   { code_parse }
 
-let lift f t =
+and lift f t =
   let code_parse ~time ~peek ~advance () =
     Result.map f @@ t.code_parse ~time ~peek ~advance () in
   { code_parse }
 
-let lift2 f t1 t2 =
+and lift2 f t1 t2 =
   let code_parse ~time ~peek ~advance () =
     let x1 = t1.code_parse ~time ~peek ~advance () in
     Result.bind x1 @@ fun x1 ->
@@ -62,12 +62,12 @@ let lift2 f t1 t2 =
     Result.ok @@ f x1 x2 in
   { code_parse }
 
-let map t f =
+and map t f =
   let code_parse ~time ~peek ~advance () =
     Result.map f @@ t.code_parse ~time ~peek ~advance () in
   { code_parse }
 
-let fix (type a) (f : (fixed, a) code -> ('ctx, a) code) : ('ctx, a) code =
+and fix (type a) (f : (fixed, a) code -> ('ctx, a) code) : ('ctx, a) code =
   let last = ref None in
   let rec_ =
     let code_parse ~time ~peek ~advance () =
@@ -77,7 +77,7 @@ let fix (type a) (f : (fixed, a) code -> ('ctx, a) code) : ('ctx, a) code =
   let x = f rec_ in
   last := Some x; x
 
-let either a b =
+and either a b =
   let code_parse ~time ~peek ~advance () =
     let m = time.time_save () in
     let a1 = a.code_parse ~time ~peek ~advance () in
@@ -159,7 +159,7 @@ let peek_char_fail =
 let end_of_input = lift (fun _ -> ()) @@ char '\x1B'
 
 let parse_string ~consume:(_consume:[`All | `Prefix]) (t: (normal, 'a) code) : string -> ('a, string) result =
-  fun s ->
+  fun (s as s') ->
   let s = String.to_seq (s ^ "\x1B") |> Array.of_seq in
   let i = ref 0 in
   let peek () = Array.get s !i in
@@ -167,6 +167,18 @@ let parse_string ~consume:(_consume:[`All | `Prefix]) (t: (normal, 'a) code) : s
   let time =
     let time_save () = { snapshot_i = !i } in
     let time_restore sn = i := sn.snapshot_i in
+    { time_save; time_restore } in
+  t.code_parse ~time ~peek ~advance ()
+
+let parse_buf ~consume:(_consume:[`All | `Prefix]) (t: (normal, 'a) code) : Lexing.lexbuf -> ('a, string) result =
+  fun lb ->
+  let peek () =
+    if lb.lex_curr_pos = lb.lex_buffer_len then '\x1B' else
+    Bytes.get lb.lex_buffer lb.lex_curr_pos in
+  let advance () = lb.lex_curr_pos <- lb.lex_curr_pos + 1 in
+  let time =
+    let time_save () = { snapshot_i = lb.lex_curr_pos } in
+    let time_restore sn = lb.lex_curr_pos <- sn.snapshot_i in
     { time_save; time_restore } in
   t.code_parse ~time ~peek ~advance ()
 
