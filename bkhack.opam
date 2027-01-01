@@ -6,7 +6,7 @@ authors: ["ttb-hcmut"]
 license: "MIT"
 depends: [
   "dune" {>= "3.14"}
-  "ocaml" {= "5.2.0"}
+  "ocaml" {= "5.3.0+BER"}
   "reason" {>= "3.13.0"}
   "melange" {>= "4.0.0"}
   "melange-fetch" {>= "0.1.0"}
