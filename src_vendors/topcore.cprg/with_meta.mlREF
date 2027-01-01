@@ -1,0 +1,7 @@
+type _ Effect.t += Location : (int * [`string of string | `bytes of bytes]) Effect.t
+
+let info (type a) (lb : a) (get : a -> (int * [`string of string | `bytes of bytes])) f =
+  match f ()
+  with v -> v | effect Location, k -> Effect.Deep.continue k (get lb)
+
+let get_current_pos () = Effect.perform Location

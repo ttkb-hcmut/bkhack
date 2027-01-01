@@ -168,6 +168,7 @@ let parse_string ~consume:(_consume:[`All | `Prefix]) (t: (normal, 'a) code) : s
     let time_save () = { snapshot_i = !i } in
     let time_restore sn = i := sn.snapshot_i in
     { time_save; time_restore } in
+  With_meta.info () (fun () -> !i, `string s') @@ fun () ->
   t.code_parse ~time ~peek ~advance ()
 
 let parse_buf ~consume:(_consume:[`All | `Prefix]) (t: (normal, 'a) code) : Lexing.lexbuf -> ('a, string) result =
@@ -180,7 +181,10 @@ let parse_buf ~consume:(_consume:[`All | `Prefix]) (t: (normal, 'a) code) : Lexi
     let time_save () = { snapshot_i = lb.lex_curr_pos } in
     let time_restore sn = lb.lex_curr_pos <- sn.snapshot_i in
     { time_save; time_restore } in
+  With_meta.info lb (fun lb -> lb.lex_curr_pos, `bytes lb.lex_buffer) @@ fun () ->
   t.code_parse ~time ~peek ~advance ()
+
+let get_current_pos = With_meta.get_current_pos
 
 (** {0:monad Monadic extensions} *)
 

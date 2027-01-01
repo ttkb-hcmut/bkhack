@@ -16,6 +16,8 @@ val parse_string : consume:[`All | `Prefix] -> (normal, 't) code -> string -> ('
 
 val parse_buf : consume:[`All | `Prefix] -> (normal, 't) code -> Lexing.lexbuf -> ('t, string) result
 
+val get_current_pos : unit -> int * [`string of string | `bytes of bytes]
+
 (** And thirdly, the grammar (exists in the form of the parser
 	monad aforementioned) which can be crafted by composing
 	{i combinators} together. Example:
